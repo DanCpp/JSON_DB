@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import List
-from json import loads
+from json import loads, dumps
 
 
 class CreateFromJson:
@@ -21,14 +21,7 @@ class Person(CreateFromJson):
     return hash(self.id)
 
   def to_json(self):
-    fields = []
-    for key, value in self.__dict__.items():
-      if isinstance(value, str):
-        fields.append(f'"{key}": "{value}"')
-      else:
-        fields.append(f'"{key}": {value}')
-    json_str = '{' + ', '.join(fields) + '}'
-    return json_str
+    return dumps(self.__dict__)
       
 
 
@@ -64,22 +57,8 @@ class Teacher(Person, CreateFromJson):
   def __hash__():
     return super().__hash__()
 
+@dataclass(frozen=True)
 class AssistantStudent(Student, Teacher, CreateFromJson):
-
-  def __init__(self, name: str, birthday: str, id: int,
-                 department: str, group: int, student_id: int,
-                 course: str, groups: List[int], students: List[int]):
-    object.__setattr__(self, 'name', name)
-    object.__setattr__(self, 'birthday', birthday)
-    object.__setattr__(self, 'id', id)
-    
-    object.__setattr__(self, 'department', department)
-    object.__setattr__(self, 'group', group)
-    object.__setattr__(self, 'student_id', student_id)
-
-    object.__setattr__(self, 'course', course)
-    object.__setattr__(self, 'groups', groups)
-    object.__setattr__(self, 'students', students)
 
   def __str__(self):
     return super().__str__() + f". Also teaches {self.course} in {len(self.groups)} groups "\

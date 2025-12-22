@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from parser import Parser
+from aliases import Aliases
 
 from interfaces import create_from_json
 
@@ -15,20 +16,30 @@ class DataBase:
     condition = dictionary["condition"]
     save_alias = dictionary["save_alias"]
     def generator():
-      nonlocal dictionary
-      if source:
-        for line in Parser.aliases[source]:
-          if condition(line.to_json()):
-            yield line
+      nonlocal condition, save_alias, source
+      gen = Aliases.get_alias(source)
+      if gen:
+        for line in gen():
+          line = line.strip()
+          if condition(line):
+            if save_alias:
+              yield line
+            else:
+              yield create_from_json(line)
       else:
         with open(self.file, 'r', encoding='utf-8') as f:
           for line in f:
-            if condition(line.strip()):
-              yield create_from_json(line.strip())
+            line = line.strip()
+            if condition(line):
+              if save_alias:
+                yield line
+              else:
+                yield create_from_json(line)
+      if save_alias:
+        Aliases.append_alias(save_alias, generator, source)
 
-    if save_alias:
-      Parser.aliases[save_alias] = generator()
-    else:
+    Aliases.append_alias(save_alias, generator, source)
+    if not save_alias:
       return generator()
 
 
